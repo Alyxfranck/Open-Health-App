@@ -58,7 +58,10 @@ export default function BarcodeScanner({ onScan, autoStart = false }: BarcodeSca
             onScan(result.getText());
           }
           if (err && !(err instanceof NotFoundException)) {
-            console.error("Scan error:", err);
+            // Only log errors that aren't "not found" errors during continuous scanning
+            if (err.name !== 'IndexSizeError') {
+              console.error("Scan error:", err);
+            }
           }
         }
       );
@@ -94,6 +97,8 @@ export default function BarcodeScanner({ onScan, autoStart = false }: BarcodeSca
         ref={videoRef}
         className="absolute inset-0 h-full w-full object-cover"
         style={{ display: isScanning ? "block" : "none" }}
+        playsInline
+        muted
       />
 
       {/* Camera Not Active State */}
