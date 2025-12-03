@@ -12,8 +12,15 @@ import { cn } from "@/lib/utils";
 
 // Mock function - replace with real API call
 function fetchNutritionData(barcode: string): NutritionData {
+  // Mock product names - in production, fetch from API
+  const mockProducts: Record<string, string> = {
+    "123456789": "Organic Banana",
+    "987654321": "Whole Wheat Bread",
+    "456789123": "Greek Yogurt",
+  };
+
   return {
-    productName: "Product " + barcode,
+    productName: mockProducts[barcode] || `Unknown Product`,
     barcode: barcode,
     servingSize: "100g",
     calories: 250,
@@ -69,19 +76,46 @@ export default function ScanPage() {
   };
 
   return (
-    <div className="relative flex h-[calc(100vh-4rem)] flex-col">
+    <div className="relative flex h-[calc(100vh-5rem)] flex-col">
       {/* Camera Section - Always visible, top quarter */}
-      <div className="relative h-1/4 min-h-[200px] border-b border-zinc-800 bg-zinc-900">
-        <BarcodeScanner onScan={handleScan} />
+      <div className="relative h-1/4 min-h-[200px] overflow-hidden bg-zinc-900">
+        <BarcodeScanner onScan={handleScan} autoStart />
         
-        {/* Daily totals overlay */}
+        {/* Daily totals overlay with gradient background */}
         <div className="absolute left-4 top-4 flex gap-2">
-          <Badge className="bg-zinc-950/90 text-white backdrop-blur-sm">
-            {dailyTotal.calories} cal
-          </Badge>
-          <Badge variant="outline" className="border-zinc-700 bg-zinc-950/90 text-zinc-300 backdrop-blur-sm">
-            {dailyTotal.items} items
-          </Badge>
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.1 }}
+          >
+            <Badge className="border-none bg-gradient-to-r from-orange-500 to-orange-400 text-white shadow-lg shadow-orange-500/30 backdrop-blur-sm">
+              🔥 {dailyTotal.calories} cal
+            </Badge>
+          </motion.div>
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Badge 
+              variant="outline" 
+              className="border-zinc-700 bg-zinc-950/80 text-zinc-300 backdrop-blur-sm"
+            >
+              📊 {dailyTotal.items} items
+            </Badge>
+          </motion.div>
+        </div>
+
+        {/* Instructions overlay */}
+        <div className="absolute inset-x-0 bottom-4 flex justify-center">
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="rounded-full bg-zinc-950/80 px-4 py-2 text-xs text-zinc-400 backdrop-blur-sm"
+          >
+            Point at barcode to scan
+          </motion.div>
         </div>
       </div>
 
@@ -166,20 +200,26 @@ export default function ScanPage() {
                 className="flex-1 overflow-y-auto px-6 pb-6"
               >
                 <h4 className="mb-4 text-sm font-medium text-zinc-400">
-                  Detailed Nutrition
+                  Nutrition Facts
                 </h4>
 
                 <div className="space-y-3">
-                  <DetailRow label="Protein" value={scannedData.protein} unit="g" />
-                  <DetailRow label="Carbohydrates" value={scannedData.carbs} unit="g" />
-                  <DetailRow label="Fat" value={scannedData.fat} unit="g" />
-                  <DetailRow label="Fiber" value={scannedData.fiber} unit="g" />
+                  <DetailRow label="Calories" value={scannedData.calories} unit="kcal" percentage={Math.round((scannedData.calories / 2000) * 100)} />
+                  <DetailRow label="Protein" value={scannedData.protein} unit="g" percentage={Math.round((scannedData.protein / 50) * 100)} />
+                  <DetailRow label="Carbohydrates" value={scannedData.carbs} unit="g" percentage={Math.round((scannedData.carbs / 300) * 100)} />
+                  <DetailRow label="Fat" value={scannedData.fat} unit="g" percentage={Math.round((scannedData.fat / 70) * 100)} />
+                  <DetailRow label="Fiber" value={scannedData.fiber} unit="g" percentage={Math.round((scannedData.fiber / 25) * 100)} />
                 </div>
 
-                <div className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-                  <p className="text-xs text-zinc-500">
-                    Barcode: {scannedData.barcode}
-                  </p>
+                <div className="mt-6 space-y-2">
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
+                    <p className="text-xs text-zinc-500">Serving Size</p>
+                    <p className="text-sm text-white">{scannedData.servingSize}</p>
+                  </div>
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
+                    <p className="text-xs text-zinc-500">Barcode</p>
+                    <p className="font-mono text-sm text-white">{scannedData.barcode}</p>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -202,18 +242,36 @@ function DetailRow({
   label,
   value,
   unit,
+  percentage,
 }: {
   label: string;
   value: number;
   unit: string;
+  percentage?: number;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3">
-      <span className="text-sm text-zinc-300">{label}</span>
-      <span className="text-white">
-        {value}
-        {unit}
-      </span>
+    <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-zinc-300">{label}</span>
+        <span className="text-white">
+          {value}
+          {unit}
+        </span>
+      </div>
+      {percentage !== undefined && (
+        <div className="mt-2">
+          <div className="flex items-center justify-between text-xs text-zinc-500">
+            <span>Daily Value</span>
+            <span>{percentage}%</span>
+          </div>
+          <div className="mt-1 h-1 overflow-hidden rounded-full bg-zinc-800">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-zinc-200 transition-all"
+              style={{ width: `${Math.min(percentage, 100)}%` }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

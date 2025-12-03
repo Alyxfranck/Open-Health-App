@@ -3,21 +3,45 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getTodayConsumption, type DailyConsumption } from "@/lib/storage";
-import { Flame, TrendingUp, Apple } from "lucide-react";
+import { getTodayConsumption, removeFoodItem, type DailyConsumption, type NutritionData } from "@/lib/storage";
+import { Flame, Apple, Trash2 } from "lucide-react";
+import { motion, PanInfo } from "motion/react";
 
 export default function StatsView() {
   const [consumption, setConsumption] = useState<DailyConsumption | null>(null);
+  const [dailyGoal, setDailyGoal] = useState(2000);
+  const [proteinGoal, setProteinGoal] = useState(150);
+  const [carbsGoal, setCarbsGoal] = useState(250);
+  const [fatGoal, setFatGoal] = useState(65);
 
   useEffect(() => {
-    setConsumption(getTodayConsumption());
+    loadData();
+    
+    // Load goals from localStorage
+    const savedCalories = localStorage.getItem("daily_calorie_goal");
+    const savedProtein = localStorage.getItem("daily_protein_goal");
+    const savedCarbs = localStorage.getItem("daily_carbs_goal");
+    const savedFat = localStorage.getItem("daily_fat_goal");
+
+    if (savedCalories) setDailyGoal(parseInt(savedCalories));
+    if (savedProtein) setProteinGoal(parseInt(savedProtein));
+    if (savedCarbs) setCarbsGoal(parseInt(savedCarbs));
+    if (savedFat) setFatGoal(parseInt(savedFat));
   }, []);
+
+  const loadData = () => {
+    setConsumption(getTodayConsumption());
+  };
+
+  const handleDeleteItem = (timestamp: number) => {
+    removeFoodItem(timestamp);
+    loadData(); // Refresh the data
+  };
 
   if (!consumption) {
     return null;
   }
 
-  const dailyGoal = 2000; // Mock daily goal
   const progress = (consumption.totalCalories / dailyGoal) * 100;
 
   return (
@@ -67,19 +91,19 @@ export default function StatsView() {
             <MacroBar
               label="Protein"
               value={consumption.totalProtein}
-              goal={150}
+              goal={proteinGoal}
               color="from-blue-500 to-blue-400"
             />
             <MacroBar
               label="Carbs"
               value={consumption.totalCarbs}
-              goal={250}
+              goal={carbsGoal}
               color="from-green-500 to-green-400"
             />
             <MacroBar
               label="Fat"
               value={consumption.totalFat}
-              goal={65}
+              goal={fatGoal}
               color="from-yellow-500 to-yellow-400"
             />
           </CardContent>
@@ -106,28 +130,68 @@ export default function StatsView() {
             ) : (
               <div className="space-y-2">
                 {consumption.items.map((item) => (
-                  <div
+                  <SwipeableItem
                     key={item.timestamp}
-                    className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3"
-                  >
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-white">
-                        {item.productName}
-                      </p>
-                      <p className="text-xs text-zinc-500">
-                        P: {item.protein}g • C: {item.carbs}g • F: {item.fat}g
-                      </p>
-                    </div>
-                    <Badge className="bg-white text-zinc-900">
-                      {item.calories}
-                    </Badge>
-                  </div>
+                    item={item}
+                    onDelete={handleDeleteItem}
+                  />
                 ))}
               </div>
             )}
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+}
+
+function SwipeableItem({
+  item,
+  onDelete,
+}: {
+  item: NutritionData;
+  onDelete: (timestamp: number) => void;
+}) {
+  const [offsetX, setOffsetX] = useState(0);
+
+  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x < -100) {
+      // Swiped left enough - delete
+      onDelete(item.timestamp);
+    } else {
+      // Snap back
+      setOffsetX(0);
+    }
+  };
+
+  return (
+    <div className="relative overflow-hidden rounded-lg">
+      {/* Delete background */}
+      <div className="absolute inset-0 flex items-center justify-end bg-red-500 px-6">
+        <Trash2 className="h-5 w-5 text-white" />
+      </div>
+
+      {/* Swipeable item */}
+      <motion.div
+        drag="x"
+        dragConstraints={{ left: -120, right: 0 }}
+        dragElastic={0.1}
+        onDragEnd={handleDragEnd}
+        animate={{ x: offsetX }}
+        className="relative flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3"
+      >
+        <div className="flex-1">
+          <p className="text-sm font-medium text-white">
+            {item.productName}
+          </p>
+          <p className="text-xs text-zinc-500">
+            P: {item.protein}g • C: {item.carbs}g • F: {item.fat}g
+          </p>
+        </div>
+        <Badge className="bg-white text-zinc-900">
+          {item.calories}
+        </Badge>
+      </motion.div>
     </div>
   );
 }
