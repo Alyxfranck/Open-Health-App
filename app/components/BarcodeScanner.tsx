@@ -126,23 +126,9 @@ export default function BarcodeScanner({ onScan, autoStart = false }: BarcodeSca
           <div className="absolute bottom-8 left-8 h-12 w-12 border-b-4 border-l-4 border-white" />
           <div className="absolute bottom-8 right-8 h-12 w-12 border-b-4 border-r-4 border-white" />
 
-          {/* Scanning line animation */}
-          <motion.div
-            className="absolute left-8 right-8 h-0.5 bg-gradient-to-r from-transparent via-white to-transparent"
-            animate={{
-              top: ["20%", "80%", "20%"],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-          />
-
+      
           {/* Center scan icon */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <ScanLine className="h-8 w-8 text-white opacity-60" />
-          </div>
+         
         </div>
       )}
 

@@ -137,9 +137,9 @@ export default function SettingsView() {
                       min={1200}
                       max={4000}
                       step={50}
-                      className="cursor-pointer"
+                      className="cursor-pointer [&_[role=slider]]:bg-white [&_[role=slider]]:border-zinc-700"
                     />
-                    <div className="flex justify-between text-xs text-zinc-600">
+                    <div className="flex justify-between text-xs text-zinc-500">
                       <span>1,200</span>
                       <span>4,000</span>
                     </div>
@@ -166,9 +166,9 @@ export default function SettingsView() {
                       min={30}
                       max={300}
                       step={5}
-                      className="cursor-pointer [&>span:first-child]:bg-gradient-to-r [&>span:first-child]:from-blue-500 [&>span:first-child]:to-blue-400"
+                      className="cursor-pointer [&_[role=slider]]:border-blue-400 [&_[role=slider]]:bg-blue-500"
                     />
-                    <div className="flex justify-between text-xs text-zinc-600">
+                    <div className="flex justify-between text-xs text-zinc-500">
                       <span>30g</span>
                       <span>300g</span>
                     </div>
@@ -195,9 +195,9 @@ export default function SettingsView() {
                       min={50}
                       max={500}
                       step={10}
-                      className="cursor-pointer [&>span:first-child]:bg-gradient-to-r [&>span:first-child]:from-green-500 [&>span:first-child]:to-green-400"
+                      className="cursor-pointer [&_[role=slider]]:border-green-400 [&_[role=slider]]:bg-green-500"
                     />
-                    <div className="flex justify-between text-xs text-zinc-600">
+                    <div className="flex justify-between text-xs text-zinc-500">
                       <span>50g</span>
                       <span>500g</span>
                     </div>
@@ -224,9 +224,9 @@ export default function SettingsView() {
                       min={20}
                       max={200}
                       step={5}
-                      className="cursor-pointer [&>span:first-child]:bg-gradient-to-r [&>span:first-child]:from-yellow-500 [&>span:first-child]:to-yellow-400"
+                      className="cursor-pointer [&_[role=slider]]:border-yellow-400 [&_[role=slider]]:bg-yellow-500"
                     />
-                    <div className="flex justify-between text-xs text-zinc-600">
+                    <div className="flex justify-between text-xs text-zinc-500">
                       <span>20g</span>
                       <span>200g</span>
                     </div>

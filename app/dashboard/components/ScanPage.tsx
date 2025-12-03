@@ -53,15 +53,17 @@ export default function ScanPage() {
   const [showManualEntry, setShowManualEntry] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>("");
+  const [pastScans, setPastScans] = useState<NutritionData[]>([]);
 
   useEffect(() => {
-    // Load today's totals
+    // Load today's totals and items
     const consumption = getTodayConsumption();
     setDailyTotal({
       calories: consumption.totalCalories,
       items: consumption.items.length,
     });
-  }, []);
+    setPastScans(consumption.items.slice().reverse()); // Most recent first
+  }, [scannedData]);
 
   const handleScan = async (barcode: string) => {
     setIsLoading(true);
@@ -122,111 +124,172 @@ export default function ScanPage() {
         </Button>
       </div>
 
-      {/* Camera Section - Always visible, top quarter */}
+      {/* Camera Section - Top quarter */}
       <div className="relative h-1/4 min-h-[200px] overflow-hidden bg-zinc-900">
         <BarcodeScanner onScan={handleScan} autoStart />
         
-        {/* Daily totals overlay with gradient background */}
+        {/* Daily totals overlay - badges on camera */}
         <div className="absolute left-4 top-4 flex gap-2">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.1 }}
           >
-            <Badge className="border-none bg-gradient-to-r from-orange-500 to-orange-400 text-white shadow-lg shadow-orange-500/30 backdrop-blur-sm">
-              <Flame className="mr-1 h-3 w-3" />
+            <Badge className="border-none bg-linear-to-r from-orange-500 to-orange-400 text-white shadow-lg shadow-orange-500/30 backdrop-blur-sm">
+              <Flame className="mr-1.5 h-3.5 w-3.5" />
               {dailyTotal.calories} cal
             </Badge>
           </motion.div>
+          
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.2 }}
           >
-            <Badge 
-              variant="outline" 
-              className="border-zinc-700 bg-zinc-950/80 text-zinc-300 backdrop-blur-sm"
-            >
-              <ListOrdered className="mr-1 h-3 w-3" />
+            <Badge variant="outline" className="border-zinc-700 bg-zinc-950/80 text-zinc-300 backdrop-blur-sm">
+              <ListOrdered className="mr-1.5 h-3.5 w-3.5" />
               {dailyTotal.items} items
             </Badge>
           </motion.div>
         </div>
-
-        {/* Instructions overlay */}
-        <div className="absolute inset-x-0 bottom-4 flex justify-center">
-          {isLoading ? (
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              className="rounded-full bg-blue-500/80 px-4 py-2 text-xs text-white backdrop-blur-sm"
-            >
-              Loading product data...
-            </motion.div>
-          ) : error ? (
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              className="rounded-full bg-red-500/80 px-4 py-2 text-xs text-white backdrop-blur-sm"
-            >
-              {error}
-            </motion.div>
-          ) : (
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              className="rounded-full bg-zinc-950/80 px-4 py-2 text-xs text-zinc-400 backdrop-blur-sm"
-            >
-              Point at barcode to scan
-            </motion.div>
-          )}
-        </div>
+        
+        {/* Loading/Error overlay at bottom of camera */}
+        {(isLoading || error) && (
+          <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">
+            {isLoading && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center gap-2 rounded-full bg-blue-500/90 px-4 py-2 backdrop-blur-sm"
+              >
+                <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                <span className="text-xs font-medium text-white">Scanning product...</span>
+              </motion.div>
+            )}
+            {error && !isLoading && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-full bg-red-500/90 px-4 py-2 backdrop-blur-sm"
+              >
+                <p className="text-xs font-medium text-white">{error}</p>
+              </motion.div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Manual Entry Form */}
-      <AnimatePresence>
-        {showManualEntry && (
-          <ManualEntryForm
-            onSubmit={(data) => {
-              setScannedData(data);
-              setShowManualEntry(false);
-              setIsExpanded(false);
-            }}
-            onClose={() => setShowManualEntry(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Scanned Product Section - Expandable */}
-      <AnimatePresence mode="wait">
-        {scannedData ? (
+      {/* Content Area - Scrollable */}
+      <div className="flex-1 overflow-y-auto bg-zinc-950">
+        {/* Empty State - No scans yet */}
+        {pastScans.length === 0 && !scannedData && (
           <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className={cn(
-              "flex flex-col bg-zinc-950",
-              isExpanded ? "flex-1" : "h-auto"
-            )}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex h-full flex-col items-center justify-center px-6 py-12"
           >
-            {/* Swipe handle */}
-            <button
-              onClick={toggleExpand}
-              className="flex w-full flex-col items-center gap-2 border-b border-zinc-800 py-3 hover:bg-zinc-900/50"
+            <motion.div
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.2, type: "spring" }}
+              className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-zinc-800 to-zinc-900"
             >
-              <div className="h-1 w-12 rounded-full bg-zinc-700" />
-              <ChevronUp
-                className={cn(
-                  "h-4 w-4 text-zinc-500 transition-transform",
-                  isExpanded && "rotate-180"
-                )}
-              />
-            </button>
+              <svg
+                className="h-10 w-10 text-zinc-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"
+                />
+              </svg>
+            </motion.div>
+            <h3 className="mb-2 text-lg font-semibold text-white">Start Scanning</h3>
+            <p className="mb-1 text-center text-sm text-zinc-400">
+              Point your camera at a product barcode
+            </p>
+            <p className="text-center text-xs text-zinc-500">
+              Your scanned items will appear here
+            </p>
+            
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="mt-8 flex flex-col gap-2"
+            >
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-800/50">
+                  <Flame className="h-3.5 w-3.5 text-orange-400" />
+                </div>
+                <span>Track calories & macros</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-800/50">
+                  <ListOrdered className="h-3.5 w-3.5 text-zinc-400" />
+                </div>
+                <span>Build your daily log</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-800/50">
+                  <PenSquare className="h-3.5 w-3.5 text-zinc-400" />
+                </div>
+                <span>Add items manually</span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
 
-            {/* Quick view - Always visible */}
-            <div className="border-b border-zinc-800 px-6 py-4">
+        {/* Past Scanned Products */}
+        {pastScans.length > 0 && !scannedData && (
+          <div className="px-6 py-4">
+            <h3 className="mb-3 text-sm font-medium text-zinc-400">Recently Scanned</h3>
+            <div className="space-y-2">
+              {pastScans.slice(0, 5).map((item) => (
+                <motion.div
+                  key={item.timestamp}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="flex cursor-pointer items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900/50 p-3 transition-colors hover:bg-zinc-800"
+                  onClick={() => setScannedData(item)}
+                >
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-white">{item.productName}</p>
+                    <p className="text-xs text-zinc-500">
+                      P: {item.protein}g • C: {item.carbs}g • F: {item.fat}g
+                    </p>
+                  </div>
+                  <Badge variant="outline" className="border-zinc-700 text-zinc-300">
+                    {item.calories} cal
+                  </Badge>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Current Scanned Product - Collapsible */}
+        <AnimatePresence mode="wait">
+          {scannedData ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+              className="px-6 py-4"
+            >
+              <h3 className="mb-3 text-sm font-medium text-zinc-400">Current Scan</h3>
+              <div className={cn(
+                "overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900",
+                isExpanded && "pb-4"
+              )}>
+
+                {/* Quick view - Always visible */}
+                <div className="p-4">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-white">
@@ -258,26 +321,41 @@ export default function ScanPage() {
               </div>
             </div>
 
-            {/* Add button - Always visible */}
-            <div className="px-6 py-4">
-              <Button
-                onClick={handleAddToDay}
-                className="w-full rounded-full bg-white text-zinc-900 hover:bg-zinc-200"
-                size="lg"
-              >
-                <Plus className="mr-2 h-5 w-5" />
-                Add to Today
-              </Button>
-            </div>
+                </div>
 
-            {/* Expanded details - Only visible when expanded */}
-            {isExpanded && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="flex-1 overflow-y-auto px-6 pb-6"
-              >
+                {/* Actions */}
+                <div className="flex gap-2 border-t border-zinc-800 p-4">
+                  <Button
+                    onClick={handleAddToDay}
+                    className="flex-1 rounded-full bg-white text-zinc-900 hover:bg-zinc-200"
+                    size="lg"
+                  >
+                    <Plus className="mr-2 h-5 w-5" />
+                    Add to Day
+                  </Button>
+                  <Button
+                    onClick={toggleExpand}
+                    variant="outline"
+                    size="lg"
+                    className="rounded-full border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                  >
+                    <ChevronUp
+                      className={cn(
+                        "h-5 w-5 transition-transform",
+                        isExpanded && "rotate-180"
+                      )}
+                    />
+                  </Button>
+                </div>
+
+                {/* Expanded details - Only visible when expanded */}
+                {isExpanded && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="border-t border-zinc-800 px-4 py-4"
+                  >
                 <h4 className="mb-4 text-sm font-medium text-zinc-400">
                   Nutrition Facts
                 </h4>
@@ -299,18 +377,25 @@ export default function ScanPage() {
                     <p className="text-xs text-zinc-500">Barcode</p>
                     <p className="font-mono text-sm text-white">{scannedData.barcode}</p>
                   </div>
-                </div>
-              </motion.div>
-            )}
-          </motion.div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-1 items-center justify-center"
-          >
-            <p className="text-zinc-500">Point camera at a barcode to scan</p>
-          </motion.div>
+                    </div>
+                  </motion.div>
+                )}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
+
+      {/* Manual Entry Form */}
+      <AnimatePresence>
+        {showManualEntry && (
+          <ManualEntryForm
+            onSubmit={(data) => {
+              setScannedData(data);
+              setShowManualEntry(false);
+              setIsExpanded(false);
+            }}
+            onClose={() => setShowManualEntry(false)}
+          />
         )}
       </AnimatePresence>
     </div>
