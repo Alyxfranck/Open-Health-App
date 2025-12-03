@@ -3,18 +3,62 @@ import type { Appearance } from "@clerk/types";
 import "./globals.css";
 import Script from "next/script";
 import localFont from "next/font/local";
-import { templateMetadata } from "./_template/content/metadata";
 
-export const metadata = templateMetadata;
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-});
+export const metadata = {
+  title: "Macro Track",
+  description: "A simple macro tracking app",
+  };
 
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
+const sfPro = localFont({
+  src: [
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Thin.otf",
+      weight: "100",
+      style: "normal",
+    },
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Ultralight.otf",
+      weight: "200",
+      style: "normal",
+    },
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Light.otf",
+      weight: "300",
+      style: "normal",
+    },
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Regular.otf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Medium.otf",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Semibold.otf",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Bold.otf",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Heavy.otf",
+      weight: "800",
+      style: "normal",
+    },
+    {
+      path: "../public/San-Francisco-Pro-Fonts-master/SF-Pro-Display-Black.otf",
+      weight: "900",
+      style: "normal",
+    },
+  ],
+  variable: "--font-sf-pro",
 });
 
 /**
@@ -41,9 +85,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${sfPro.variable}`}>
       <ClerkProvider appearance={clerkAppearanceObject}>
-        <body className={`min-h-screen flex flex-col antialiased`}>
+        <body className={`min-h-screen flex flex-col antialiased font-sans`}>
           {children}
         </body>
       </ClerkProvider>
