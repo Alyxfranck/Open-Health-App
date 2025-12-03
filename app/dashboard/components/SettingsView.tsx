@@ -86,15 +86,15 @@ export default function SettingsView() {
 
         <Tabs defaultValue="goals" className="w-full">
           <TabsList className="grid w-full grid-cols-3 bg-zinc-900">
-            <TabsTrigger value="goals" className="data-[state=active]:bg-white data-[state=active]:text-zinc-900">
+            <TabsTrigger value="goals" className="text-zinc-400 data-[state=active]:bg-white data-[state=active]:text-zinc-900">
               <Target className="mr-2 h-4 w-4" />
               Goals
             </TabsTrigger>
-            <TabsTrigger value="preferences" className="data-[state=active]:bg-white data-[state=active]:text-zinc-900">
+            <TabsTrigger value="preferences" className="text-zinc-400 data-[state=active]:bg-white data-[state=active]:text-zinc-900">
               <Activity className="mr-2 h-4 w-4" />
               Preferences
             </TabsTrigger>
-            <TabsTrigger value="account" className="data-[state=active]:bg-white data-[state=active]:text-zinc-900">
+            <TabsTrigger value="account" className="text-zinc-400 data-[state=active]:bg-white data-[state=active]:text-zinc-900">
               <User className="mr-2 h-4 w-4" />
               Account
             </TabsTrigger>
@@ -137,7 +137,7 @@ export default function SettingsView() {
                       min={1200}
                       max={4000}
                       step={50}
-                      className="cursor-pointer [&_[role=slider]]:bg-white [&_[role=slider]]:border-zinc-700"
+                      className="cursor-pointer [&_[data-slot=slider-range]]:bg-zinc-100 [&_[role=slider]]:bg-white [&_[role=slider]]:border-zinc-300"
                     />
                     <div className="flex justify-between text-xs text-zinc-500">
                       <span>1,200</span>
@@ -166,7 +166,7 @@ export default function SettingsView() {
                       min={30}
                       max={300}
                       step={5}
-                      className="cursor-pointer [&_[role=slider]]:border-blue-400 [&_[role=slider]]:bg-blue-500"
+                      className="cursor-pointer [&_[data-slot=slider-range]]:bg-linear-to-r [&_[data-slot=slider-range]]:from-blue-500 [&_[data-slot=slider-range]]:to-blue-400 [&_[role=slider]]:border-blue-400 [&_[role=slider]]:bg-white"
                     />
                     <div className="flex justify-between text-xs text-zinc-500">
                       <span>30g</span>
@@ -195,7 +195,7 @@ export default function SettingsView() {
                       min={50}
                       max={500}
                       step={10}
-                      className="cursor-pointer [&_[role=slider]]:border-green-400 [&_[role=slider]]:bg-green-500"
+                      className="cursor-pointer [&_[data-slot=slider-range]]:bg-linear-to-r [&_[data-slot=slider-range]]:from-green-500 [&_[data-slot=slider-range]]:to-green-400 [&_[role=slider]]:border-green-400 [&_[role=slider]]:bg-white"
                     />
                     <div className="flex justify-between text-xs text-zinc-500">
                       <span>50g</span>
@@ -224,7 +224,7 @@ export default function SettingsView() {
                       min={20}
                       max={200}
                       step={5}
-                      className="cursor-pointer [&_[role=slider]]:border-yellow-400 [&_[role=slider]]:bg-yellow-500"
+                      className="cursor-pointer [&_[data-slot=slider-range]]:bg-linear-to-r [&_[data-slot=slider-range]]:from-yellow-500 [&_[data-slot=slider-range]]:to-yellow-400 [&_[role=slider]]:border-yellow-400 [&_[role=slider]]:bg-white"
                     />
                     <div className="flex justify-between text-xs text-zinc-500">
                       <span>20g</span>
